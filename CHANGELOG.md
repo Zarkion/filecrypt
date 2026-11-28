@@ -10,6 +10,10 @@ version and compatibility promise: see [docs/compatibility.md](docs/compatibilit
 Nothing has been published to PyPI yet. This will be the first release, once
 the `.fcx` v1 format is frozen.
 
+`0.1.0rc1` is a release candidate for testing the Windows installer, the
+portable zip and the checksum pipeline. It is published only as an unsigned
+GitHub pre-release, not to PyPI.
+
 ### Added
 
 - The `.fcx` v1 container: AES-256-GCM in chunks with a STREAM nonce
