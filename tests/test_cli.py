@@ -44,6 +44,14 @@ def files_in(d):
 
 # --- encrypt / decrypt -------------------------------------------------------
 
+@pytest.mark.parametrize("spec", ["hunter2hunter2", "pw:hunter2hunter2", "z:hunter2hunter2"])
+def test_passphrase_given_as_key_is_not_echoed(work, capsys, spec):
+    assert cli.main(["encrypt", "plain.txt", "--key", spec, "--json"]) == cli.EXIT_KEY_SOURCE
+    out, err = capsys.readouterr()
+    assert "hunter2" not in out + err
+    assert "--key" in err or "key source" in err
+
+
 @pytest.mark.requires_argon2
 def test_round_trip_env_passphrase(work):
     assert cli.main(["encrypt", "plain.txt", "--key", "env:FC_PASS", *FAST]) == 0

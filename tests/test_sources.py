@@ -37,6 +37,24 @@ def test_drive_letter_hint():
         parse_key_spec("C:\\keys\\k.key")
 
 
+# A passphrase typed straight after --key must never be echoed back in an error.
+@pytest.mark.parametrize("spec,secret_part", [
+    ("hunter2 correct horse", "hunter2"),   # no colon: invalid scheme
+    ("x:Tr0ub4dor&3", "Tr0ub4dor"),         # one-letter "scheme": drive-letter hint
+    ("My Dog:Rex 2019", "Rex"),             # space in the "scheme"
+])
+def test_parse_key_spec_never_echoes_spec(spec, secret_part):
+    with pytest.raises(KeySourceError) as exc:
+        parse_key_spec(spec)
+    assert secret_part not in str(exc.value)
+
+
+def test_unknown_source_never_echoes_scheme():
+    with pytest.raises(KeySourceError, match="available:") as exc:
+        resolve_secret("mydogrex2019:whatever")
+    assert "mydogrex2019" not in str(exc.value)
+
+
 # --- built-in sources --------------------------------------------------------
 
 def test_prompt_once(monkeypatch):

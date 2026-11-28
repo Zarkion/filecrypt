@@ -193,14 +193,19 @@ def _entry_points():
 
 
 def parse_key_spec(spec: str) -> Tuple[str, str]:
+    # Errors here never repeat ``spec``: a common mistake is typing the
+    # passphrase itself after --key, and it must not be echoed to the terminal
+    # or a log.
     if not spec:
         raise KeySourceError("empty --key")
     scheme, sep, location = spec.partition(":")
     scheme = scheme.lower()
     if len(scheme) == 1 and sep:
-        raise KeySourceError(f"--key {spec!r} looks like a Windows path; use file:{spec}")
+        raise KeySourceError("--key looks like a Windows path; put file: in front of it, "
+                             "e.g. file:C:\\keys\\my.key")
     if not _SCHEME_RE.match(scheme):
-        raise KeySourceError(f"invalid --key {spec!r}; expected scheme:location, e.g. file:my.key")
+        raise KeySourceError("invalid --key; expected scheme:location, e.g. file:my.key or "
+                             "prompt (to type a passphrase, never pass it on the command line)")
     return scheme, location
 
 
@@ -228,7 +233,8 @@ def get_source(scheme: str) -> KeySource:
         return _BUILTINS[scheme]()
     matches = [ep for ep in _entry_points() if ep.name == scheme]
     if not matches:
-        raise KeySourceError(f"unknown key source {scheme!r}; available: "
+        # Not repeated: the "scheme" may be the start of a mistyped passphrase.
+        raise KeySourceError("unknown key source; available: "
                              f"{', '.join(available_sources())}")
     dists = sorted({_dist_name(ep) for ep in matches})
     if len(dists) > 1:

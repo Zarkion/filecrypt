@@ -66,6 +66,8 @@ the `.fcx` v1 format is frozen.
   (`--max-kdf-memory` for scripts).
 - Partial plaintext is kept off disk after crashes: delete-on-close temp files
   on Windows, an owner-only fallback, and cleanup of leftover `.part` files.
+- `--key` errors no longer repeat what was typed, so a passphrase given by
+  mistake as `--key hunter2` is not echoed to the terminal or a log.
 - `python -m filecrypt` drops the current folder from `sys.path`, duplicate
   plugin schemes are an error, and plugin load errors are sanitized.
 
